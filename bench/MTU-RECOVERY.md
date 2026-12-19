@@ -3,9 +3,14 @@
 Measured 2026-08-31, on the machine described in `BASELINE.md`.
 
 This is the evidence behind `UPSTREAM.md` entry 1 — specifically the *second*
-reason we pin `quinn-proto` to upstream's `0.11.x` branch rather than the
+reason we pinned `quinn-proto` to upstream's `0.11.x` branch rather than the
 0.11.17 release: `dcb9eab`, the black-hole-detector backport. The datagram
-panic is the reason the pin exists at all; this is what else it buys.
+panic is the reason the pin existed at all; this is what else it bought.
+
+**The pin was dropped on 2026-12-18**: both fixes are in the 0.11.18 release,
+and the repo now builds against the release. Everything below is the record as
+measured, with "release" meaning 0.11.17. Rerun unchanged, `mtu-recovery.sh`
+now compares two builds that both carry the fix.
 
 ## The claim being tested
 

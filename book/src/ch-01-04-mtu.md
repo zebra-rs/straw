@@ -56,12 +56,13 @@ ICMP (for the reason above), and `strawc` only ever ratchets its TUN device
 retransmits into a hole and backs off. Measured through a real tunnel, that
 shows up as the transfer stalling and never resuming.
 
-straw therefore pins `quinn-proto` to upstream's `0.11.x` branch, which carries
-the fix (see `UPSTREAM.md`). `bench/mtu-recovery.sh` is the A/B that
-demonstrates it — the release build collapses at t = 49 s and stays at 1200 for
-the remaining 152 s with 2463 detections, the branch build never leaves 1452 —
-and `bench/MTU-RECOVERY.md` records both the numbers and what the experiment
-does *not* establish.
+The fix shipped in **0.11.18**, and straw requires at least that (see
+`UPSTREAM.md` entry 1; before the release it pinned upstream's `0.11.x` branch
+to get it). `bench/mtu-recovery.sh` is the A/B that demonstrated it — the
+0.11.17 build collapses at t = 49 s and stays at 1200 for the remaining 152 s
+with 2463 detections, the fixed build never leaves 1452 — and
+`bench/MTU-RECOVERY.md` records both the numbers and what the experiment does
+*not* establish.
 
 ## The relay path is stricter
 
