@@ -41,7 +41,7 @@ See [`book/README.md`](book/README.md) for more. Other in-repo references:
   MASQUE CONNECT-IP, including a measured throughput A/B on one host.
 - [`iroh-comparison.md`](iroh-comparison.md) — how straw's peer-to-peer path
   relates to iroh, with which it shares a QUIC implementation.
-- [`CLAUDE.md`](CLAUDE.md) — a dense orientation for working in the codebase.
+- [`AGENTS.md`](AGENTS.md) — a dense orientation for working in the codebase.
 
 ## Building
 

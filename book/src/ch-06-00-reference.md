@@ -59,4 +59,4 @@ use.
 - `symmetric-nat-traversal.md` — the full account of the NAT taxonomy, the
   strategies, and why symmetric↔symmetric is the hard case.
 - `bench/BASELINE.md` — the throughput baseline and its analysis.
-- `CLAUDE.md` — a dense orientation for working in the codebase.
+- `AGENTS.md` — a dense orientation for working in the codebase.
