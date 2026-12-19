@@ -53,8 +53,9 @@ relies on `pop_front` alone — but the `0.11.x` release branch kept the
 call-site subtraction when that buffer refactor was backported. straw first
 carried the one-line deletion as a vendored copy; upstream has since merged
 the identical fix on `0.11.x` (quinn-rs/quinn#2806), so `[patch.crates-io]`
-now points at that branch instead. With the fix the same sweep runs to
-completion with zero panics.
+pointed at that branch until the fix shipped in 0.11.18; the repo now builds
+against the release. With the fix the same sweep runs to completion with zero
+panics.
 
 ## After Step 32 (direct egress + amortized allocation)
 

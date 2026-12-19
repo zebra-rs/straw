@@ -153,20 +153,24 @@ softirq core, and quinn's UDP GSO plus the TSO TUN mean straw puts ~8.6× fewer
 skbs through the kernel per bit. Analysis, caveats, and the protocol-level
 pros/cons are in `wireguard-comparison.md`.
 `sudo -E env PATH="$PATH" bench/mtu-recovery.sh` is a separate A/B: it builds
-`bench/mtuprobe` against both the quinn-proto release and the `0.11.x` branch
-this repo pins, and drives each through clean → real-black-hole → 3%-loss
-phases. The release pins at `min_mtu` for good (2463 black-hole detections and
-counting); the branch never leaves 1452. `bench/tunnel-mtu-recovery.sh` is the
-same profile through a real tunnel — noisier, since TCP's own RTO backoff
-stalls it for ~100s in any build. Numbers and caveats in `bench/MTU-RECOVERY.md`.
+`bench/mtuprobe` against both the quinn-proto release and the `0.11.x` branch,
+and drives each through clean → real-black-hole → 3%-loss phases. As measured
+against the **0.11.17** release, the release pinned at `min_mtu` for good (2463
+black-hole detections and counting) while the branch never left 1452. That fix
+shipped in 0.11.18, so today both halves of the A/B carry it and the script no
+longer reproduces the difference without holding the release side at 0.11.17.
+`bench/tunnel-mtu-recovery.sh` is the same profile through a real tunnel —
+noisier, since TCP's own RTO backoff stalls it for ~100s in any build. Numbers
+and caveats in `bench/MTU-RECOVERY.md`.
 The TUN device uses IFF_VNET_HDR: every read/write
 carries a 10-byte virtio-net header, GSO aggregates are re-segmented in
-`forwarding/vnet.rs`. `quinn-proto` is patched to upstream's **`0.11.x`
-branch** rather than the 0.11.17 release: the release double-counts dropped
-datagrams and panicked the tunnel under sustained overload, and the branch
-also fixes an MTU black-hole detector that otherwise pins a connection at
-`min_mtu` for the rest of a bulk transfer. `main` cannot be used — it is
-0.12.0, so cargo silently ignores the patch. Drop it when 0.11.18 releases.
+`forwarding/vnet.rs`. `quinn-proto` **must be 0.11.18 or later**: 0.11.17
+double-counts dropped datagrams and panicked the tunnel under sustained
+overload, and its MTU black-hole detector pins a connection at `min_mtu` for
+the rest of a bulk transfer. The repo used to patch in upstream's `0.11.x`
+branch for those two fixes; both are in the release now, so the patch is gone
+and the floor is held by requiring `quinn` 0.11.12 (the first to require
+quinn-proto ≥ 0.11.18) — do not lower it.
 
 ## P2P direct path (`src/p2p/`, `src/udp_bind/`)
 
@@ -412,12 +416,12 @@ re-export from it, so the swap is a one-file edit. See
 
 ## Upstream gates
 
-`UPSTREAM.md` collects the four things waiting on someone else — the two
-patched crates (`quinn-proto` pinned to upstream's `0.11.x` branch until 0.11.18,
-`vendor/h3` 0.0.8 with `ConnectIp` backported), the provisional codepoints
+`UPSTREAM.md` collects the things waiting on someone else — the patched crate
+(`vendor/h3` 0.0.8 with `ConnectIp` backported), the provisional codepoints
 awaiting RFC publication,
 and `OBSERVED_ADDRESS` still being a capsule because the *outer* session is
-upstream quinn. Each entry carries the command that answers "is this still
+upstream quinn. Its first entry, the `quinn-proto` branch pin, is closed and
+kept as a record. Each entry carries the command that answers "is this still
 true?", so the answer is a two-minute check rather than a re-derivation.
 
 ## Key RFCs

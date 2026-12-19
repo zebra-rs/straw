@@ -323,7 +323,7 @@ straw's. straw's own profile is in `bench/BASELINE.md`.
   (`ch-01-04-mtu.md`). Worse, a bug in the QUIC layer's black-hole detector
   can pin a connection at the 1200-byte floor for the rest of a transfer —
   measured, not hypothetical (`bench/MTU-RECOVERY.md`), and the reason this
-  repo pins `quinn-proto` to a branch.
+  repo pinned `quinn-proto` to a branch until the fix was released.
 - **Overload needs an explicit policy.** QUIC DATAGRAMs queue, and something
   must decide what to drop. straw drops oldest and counts it; getting this
   wrong panicked the tunnel until an upstream accounting bug was fixed.

@@ -24,7 +24,10 @@ h3-quinn = "0.0.10"
 http = "1.5.0"
 ipnet = { version = "2.12.1", features = ["serde"] }
 noq = { version = "1.2.0", default-features = false, features = ["runtime-tokio", "rustls", "ring", "platform-verifier"] }
-quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "log", "platform-verifier"] }
+# 0.11.12 is the floor on purpose: it is the first quinn that requires
+# quinn-proto >= 0.11.18, and 0.11.17 panics the tunnel under datagram overload
+# and pins the path MTU at its floor (UPSTREAM.md entry 1).
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring", "log", "platform-verifier"] }
 rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "pem", "ring", "zeroize"] }
 ring = "0.17.14"
 rustls = { version = "0.23.43", default-features = false, features = ["ring", "logging", "std", "tls12"] }
@@ -50,13 +53,3 @@ tun = { version = "0.8.14", features = ["async"] }
 # next h3 release ships — see UPSTREAM.md for the check).
 [patch.crates-io]
 h3 = { path = "vendor/h3" }
-# quinn-proto 0.11.17's datagram drop loop double-decrements its buffer
-# accounting; the first overfull send buffer then underflows the counter and
-# every later send_datagram panics ("payload_bytes desynchronized"), killing
-# the tunnel under sustained datagram load (found by the Phase D iperf3 UDP
-# sweep). Upstream fixed it on the 0.11.x branch (quinn-rs/quinn#2806), which
-# also carries the black-hole-detector backport (#2799); neither is in a
-# release yet. main is 0.12.0 and cannot be patched in here — quinn 0.11.11
-# requires ^0.11, so cargo would silently ignore the patch. Cargo.lock pins the
-# exact rev. Drop this when 0.11.18 ships — see UPSTREAM.md for the check.
-quinn-proto = { git = "https://github.com/quinn-rs/quinn", branch = "0.11.x" }

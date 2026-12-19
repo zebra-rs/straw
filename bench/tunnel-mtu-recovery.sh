@@ -22,9 +22,10 @@
 #
 #   sudo BIN=target/release bench/tunnel-mtu-recovery.sh [label] [total] [loss%] [T1] [T2]
 #
-# To A/B it against an unpatched quinn-proto, build a second set of binaries
-# with the [patch.crates-io] quinn-proto entry removed from Cargo.toml, into
-# their own --target-dir, and point BIN at that.
+# To A/B it against the broken quinn-proto, build a second set of binaries
+# held at 0.11.17 (the root Cargo.toml's quinn floor excludes it on purpose, so
+# that takes lowering the floor in a scratch copy), into their own
+# --target-dir, and point BIN at that.
 set -euo pipefail
 
 BIN=${BIN:-target/release}; LABEL=${1:-run}; TOTAL=${2:-240}; LOSS=${3:-3}; T1=${4:-20}; T2=${5:-25}

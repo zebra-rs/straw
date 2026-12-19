@@ -1,6 +1,7 @@
 # Upstream gates
 
-Five things in this repo are waiting on someone else. They are collected here
+Four things in this repo are waiting on someone else (a fifth, entry 1, has
+closed and is kept as a record). They are collected here
 because each one is otherwise a comment in a different file, and "is this still
 true?" is a question worth being able to answer in a couple of minutes rather
 than by re-deriving it.
@@ -8,15 +9,18 @@ than by re-deriving it.
 Each entry says what we carry, what would let us drop it, and the exact command
 that answers whether that has happened.
 
-Last checked: **2026-08-31**.
+Last checked: **2026-08-31** (entry 1 re-checked and closed 2026-12-18).
 
 ---
 
-## 1. `quinn-proto` pinned to upstream's `0.11.x` branch
+## 1. `quinn-proto` pinned to upstream's `0.11.x` branch — **closed 2026-12-18**
 
-**What we carry.** `[patch.crates-io]` points `quinn-proto` at the upstream
-`0.11.x` **branch** instead of the 0.11.17 release; `Cargo.lock` pins the exact
-rev. The branch is two commits ahead of the tag, and we want both:
+**No longer carried.** The `[patch.crates-io]` entry is gone and the repo builds
+against the crates.io release. The entry stays as a record because other files
+refer to it by number, and because the constraint it protected still holds.
+
+**What it was.** Until 0.11.18 shipped, `quinn-proto` was patched to the
+upstream `0.11.x` **branch** instead of the 0.11.17 release, for two commits:
 
 - `f650e0f` (quinn-rs/quinn#2806) — the datagram-accounting fix. In 0.11.17,
   `Datagrams::send`'s drop loop subtracts a datagram's length from
@@ -24,53 +28,33 @@ rev. The branch is two commits ahead of the tag, and we want both:
   first overfull send buffer underflows the counter, and every later
   `send_datagram` panics on `expect("datagrams.outgoing.payload_bytes
   desynchronized")`, killing the tunnel under sustained datagram load. Found by
-  the Phase D iperf3 UDP sweep at ~4 Gbit/s; straw carried the identical
-  one-line deletion as a vendored copy until this landed upstream.
+  the Phase D iperf3 UDP sweep at ~4 Gbit/s.
 - `dcb9eab` (backport of #2792) — the MTU black-hole detector. Without it, once
   a connection has fallen to `min_mtu`, full-size loss bursts keep re-triggering
   the detector and it stays pinned at the floor for the rest of a bulk
   transfer. straw's per-session tunnel MTU tracks quinn's live path MTU, so a
-  connection stuck at the floor drags the tunnel MTU down with it — and neither
-  the benchmarks nor the BDD suite would show it, since both run over lossless
-  links. **Measured**, not assumed: `bench/mtu-recovery.sh` reproduces it —
-  the release build pins at 1200 with 2463 black-hole detections and never
-  recovers, the branch build never leaves 1452. See `bench/MTU-RECOVERY.md`.
+  connection stuck at the floor drags the tunnel MTU down with it. Measured in
+  `bench/MTU-RECOVERY.md`.
 
-**Why not `main`.** `main` is version **0.12.0**. quinn 0.11.11 requires
-`^0.11`, so cargo *silently drops* the patch — `warning: patch ... was not used
-in the crate graph` — and builds against the unpatched 0.11.17 with a green
-build. Reaching `main` would mean patching `quinn` to 0.12 as well, and then
-`h3-quinn` breaks: 0.0.10 is its only release and even hyperium's `master` pins
-`quinn = "0.11.7"`, so it would have to be forked too.
+**How it closed.** crates.io now has 0.11.19. Its published source is built from
+upstream commit `8192ed3` (the crate's `.cargo_vcs_info.json`), and both
+`f650e0f` and `dcb9eab` are ancestors of that commit. The eviction loop in the
+release (`make_space_for`) relies on `pop_front` alone.
 
-**Why the release branch has a bug `main` doesn't.** `main`'s eviction loop
-moved out of `Datagrams::send` into `DatagramState::make_space_for` in June 2026
-(`8da45f4` and follow-ups), so when the August `DatagramBuffer` refactor
-(`de0f03b`) moved accounting into `push_back`/`pop_front`, it deleted the manual
-subtraction from that helper. `0.11.x` never took the `make_space_for` refactor
-— the loop is still inline in `send` — so the same backport left the call-site
-`-=` beside a `pop_front` that now subtracts too. Hence no upstream commit to
-cherry-pick, and a fix written directly against the branch.
+**What still holds.** 0.11.17 must never be selected again. Nothing depends on
+`quinn-proto` directly, so the floor is held one level up: `Cargo.toml` requires
+`quinn` 0.11.12, the first release that itself requires `quinn-proto` ≥ 0.11.18.
+Lowering that requirement reopens both bugs with a green build.
 
-**What lands it.** A **0.11.18 release** carrying both commits. crates.io still
-tops out at 0.11.17 (published 2026-08-17).
+**What the switch gave up.** The branch tip the lockfile last pinned
+(`8890125`) was 57 commits past the 0.11.19 release, 39 of them in
+`quinn-proto` — unreleased fixes that will arrive with the next 0.11.x release.
+None of them was a reason for the pin.
 
-**Cost of the pin.** A first build fetches the repo, so it needs network; after
-that the checkout is cached under the *building user's* `CARGO_HOME` and builds
-are offline again. That cache is per-HOME, so a build run under a different
-identity fetches its own copy — run the BDD suite as
-`sudo -E env PATH="$PATH" make -C bdd`, which keeps `HOME` and reuses this
-user's cache (root has no `~/.cargo` here, and a bare `sudo make` cannot even
-find `cargo`).
-
-**Check:**
-
-```bash
-cargo search quinn-proto --limit 1     # newer than 0.11.17?
-```
-
-If yes: drop the `[patch.crates-io]` entry, then run the UDP sweep
-(`sudo bench/iperf-baseline.sh`) to confirm the panic stays gone.
+**Not yet confirmed.** The switch was verified by build and `cargo test` on
+macOS only. The check this entry always called for — the UDP sweep
+(`sudo bench/iperf-baseline.sh`) confirming the panic stays gone — needs the
+Linux box and has not been run against the release build.
 
 ---
 

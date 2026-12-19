@@ -74,18 +74,19 @@ into MTU-sized packets on the way into the tunnel and reassembles on the way out
 A second benchmark answers a different question: does the tunnel's MTU survive a
 lossy path? `sudo -E env PATH="$PATH" bench/mtu-recovery.sh` builds one probe
 binary twice — against the `quinn-proto` release and against the `0.11.x` branch
-this repo pins — and drives each through *clean → real black hole → 3 % loss*
-in two namespaces.
+— and drives each through *clean → real black hole → 3 % loss* in two
+namespaces. The numbers below were measured when the release was **0.11.17**:
 
-| | release | 0.11.x branch |
+| | 0.11.17 release | 0.11.x branch |
 |---|---|---|
 | collapse | t = 49 s → 1200 | never |
 | recovery | none in the remaining 152 s | n/a |
 | black holes detected | 2463, still climbing at the end | 0 |
 
-The release build's detector judges floor-size loss bursts suspicious and
-re-fires forever, so the connection never leaves `min_mtu`; that is what the pin
-avoids, and why it is worth carrying until 0.11.18 ships.
+The 0.11.17 detector judges floor-size loss bursts suspicious and re-fires
+forever, so the connection never leaves `min_mtu`. straw pinned the branch to
+avoid that until the fix shipped in 0.11.18; it now builds against the release,
+so rerunning the script as-is compares two fixed builds.
 `bench/tunnel-mtu-recovery.sh` runs the same profile through a real tunnel. Over
 five runs per build the release stalls terminally — the tunnel stops passing
 traffic and never resumes — in **5 of 5**, the branch in **0 of 5**, at a median

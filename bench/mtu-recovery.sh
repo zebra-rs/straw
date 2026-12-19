@@ -3,8 +3,13 @@
 # while a lossy transfer continues?
 #
 # This is an A/B: the same probe binary is built twice, against the
-# quinn-proto *release* and against the `0.11.x` branch this repo pins (see
-# UPSTREAM.md entry 1), and run through the identical three-phase profile.
+# quinn-proto *release* and against the `0.11.x` branch (see UPSTREAM.md
+# entry 1), and run through the identical three-phase profile.
+#
+# NOTE: this was written when the release was 0.11.17 and the repo pinned the
+# branch for the fix. The fix shipped in 0.11.18 and the pin is gone, so run
+# unchanged this now compares two fixed builds. Reproducing the original
+# result needs the release side held at quinn-proto 0.11.17.
 #
 #   sender ──veth── receiver          loss applied to the sender's egress,
 #   10.77.0.2      10.77.0.1          because black-hole detection is driven
