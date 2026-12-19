@@ -24,7 +24,7 @@ pub mod uri_template;
 ///
 /// Idempotent: safe to call from multiple binaries/tests.
 pub fn init_crypto() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = tls::crypto_provider().install_default();
 }
 
 /// Install the crypto provider for tests that build TLS configs in-process.

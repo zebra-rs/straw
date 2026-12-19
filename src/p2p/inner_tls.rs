@@ -35,7 +35,7 @@ use crate::p2p::identity::{Identity, SpkiPin, pin_of_spki, pins_match};
 pub use crate::codepoints::ALPN_STRAWCAT;
 
 fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(crate::tls::crypto_provider())
 }
 
 /// A `CertifiedKey` that presents `identity` as a raw public key.

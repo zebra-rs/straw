@@ -14,8 +14,22 @@ use crate::error::ProxyError;
 /// ALPN protocol identifier for HTTP/3.
 pub const ALPN_H3: &[u8] = b"h3";
 
+/// The one place the rustls crypto provider is chosen.
+///
+/// rustls 0.23.48 deprecated the *ring* provider because it has no
+/// post-quantum key exchange; the alternative is aws-lc-rs. straw stays on
+/// ring for now — quinn, noq and the identity code are all built against it,
+/// and aws-lc-rs brings a C build (cmake) to every target — so the
+/// deprecation is acknowledged here rather than at each call site. Switching
+/// providers is a change to this function plus the `ring` features in
+/// `Cargo.toml`.
+#[allow(deprecated)]
+pub(crate) fn crypto_provider() -> CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 fn ring_provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(crypto_provider())
 }
 
 /// Generate a self-signed certificate + private key for the given SANs.
